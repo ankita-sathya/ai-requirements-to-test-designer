@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Requirements to Test Designer</title>
+    <style>
+        body {
+            background-color: #333;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+        textarea, pre {
+            width: 100%;
+            height: 200px;
+            background-color: #444;
+            color: #fff;
+            border: none;
+            padding: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #555;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #777;
+        }
+    </style>
+</head>
+<body>
+    <h1>AI Requirements to Test Designer</h1>
+    <textarea id="input" placeholder="Enter specifications here...">{ "items": [ { "id": "1", "description": "should display the main menu" }, { "id": "2", "description": "should play music" }, { "id": "3", "description": "should navigate to settings" } ] }</textarea>
+    <button id="run">Run</button>
+    <pre id="output"></pre>
+    <script>
+        function parseSpecifications(specs) {
+            return specs.items.reduce((acc, item) => {
+                acc[item.id] = item.description;
+                return acc;
+            }, {});
+        }
+
+        function designTestCases(specs) {
+            return Object.keys(specs).map(specId => ({
+                id: specId,
+                description: `Test ${specId}`
+            }));
+        }
+
+        function convertToGherkin(testCases) {
+            return testCases.map(tc => ({
+                id: tc.id,
+                scenario: `Scenario: ${tc.id}\n  Given the system is running\n  When the user ${tc.description}\n  Then the system should respond correctly`
+            }));
+        }
+
+        function run() {
+            const input = document.getElementById('input').value;
+            const specs = JSON.parse(input);
+            const parsedSpecs = parseSpecifications(specs);
+            const testCases = designTestCases(parsedSpecs);
+            const gherkinScenarios = convertToGherkin(testCases);
+            const output = document.getElementById('output');
+            output.textContent = JSON.stringify({ parsedSpecs, testCases, gherkinScenarios }, null, 2);
+        }
+
+        document.getElementById('run').addEventListener('click', run);
+        run();
+    </script>
+</body>
+</html>
